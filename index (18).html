@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VYRA</title>
+<meta name="claude:search" content="VYRA is a clickable prototype of a dark, Apple-inspired social video app. You create a demo account, swipe through a video feed, like and comment, step inside a branching interactive video, chat in messages and view a creator profile. It resembles short-video apps like TikTok. Accounts, likes, comments and messages are stored in Supabase.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root,:root[data-theme="dark"]{--bg:#0B0B0F;--bar:#16161C;--surface:#1C1C22;--line:#2E2E38;--text:#F5F5F7;--muted:#A1A1AA;--accent:#6D5BF0;--soft:#9D8FFF;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B0B0F;--bar:#16161C;--surface:#1C1C22;--line:#2E2E38;--text:#F5F5F7;--muted:#A1A1AA;--accent:#6D5BF0;--soft:#9D8FFF}}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+#app{height:100%;display:flex;flex-direction:column;max-width:480px;margin:0 auto;position:relative}
+.scr{flex:1;display:flex;flex-direction:column;padding:48px 28px 28px;overflow:auto}
+.brand{font-size:15px;font-weight:700;letter-spacing:6px;color:var(--muted)}
+h1{font-size:42px;line-height:1.05;letter-spacing:-1px;margin:18px 0 12px}
+p{color:var(--muted);line-height:1.45;font-size:17px;margin:0}
+.btn{height:56px;border-radius:28px;background:var(--accent);color:#fff;font-size:17px;font-weight:600;width:100%}
+.btn.alt{background:var(--surface);border:1px solid var(--line);color:var(--text)}
+.btn[disabled]{opacity:.45}
+.hero{flex:1;display:flex;align-items:center;justify-content:center;min-height:200px}
+.hero i{display:block;width:140px;height:190px;border-radius:28px;background:var(--accent)}
+.hero i+i{background:var(--surface);border:1px solid var(--line);margin-left:-40px;margin-top:40px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.field{width:100%;box-sizing:border-box;height:56px;border-radius:16px;background:var(--surface);border:1px solid var(--line);padding:0 16px;font-size:17px;outline:none}
+.field:focus{border-color:var(--accent)}
+label{display:block;font-size:14px;color:var(--muted);margin:24px 0 8px}
+main{flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.tabs{display:flex;justify-content:space-around;align-items:center;height:64px;background:var(--bar);border-top:1px solid var(--line);flex:none}
+.tab{width:56px;height:48px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.tab.on{color:var(--soft)}
+.plus{width:52px;height:40px;border-radius:14px;background:var(--accent);color:#fff;font-size:26px}
+.feed{position:relative;flex:1;overflow:hidden;touch-action:pan-x}
+.sh{position:absolute;border-radius:50%}
+.top{position:absolute;top:18px;left:0;right:0;display:flex;justify-content:center;font-size:16px;font-weight:600}
+.top span{border-bottom:2px solid #fff;padding-bottom:6px}
+.acts{position:absolute;right:8px;bottom:24px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.act{width:56px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;padding:6px 0;color:#fff}
+.cap{position:absolute;left:18px;right:84px;bottom:24px}
+.who{display:flex;align-items:center;gap:10px;font-weight:600;flex-wrap:wrap}
+.av{width:40px;height:40px;border-radius:50%;background:var(--accent);flex:none}
+.fol{font-size:13px;font-weight:600;border:1px solid #fff;border-radius:14px;padding:6px 12px;color:#fff}
+.fol.on{background:#fff;color:#111}
+.cap div.t{margin-top:10px;font-size:15px;line-height:1.35}
+.hint{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:12px;color:#D4D4DA}
+.bd{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;z-index:5}
+.sheet{width:100%;box-sizing:border-box;background:var(--bar);border-radius:24px 24px 0 0;padding:24px 20px 24px;max-height:70%;overflow:auto}
+.sheet h2{margin:0 0 12px;font-size:22px}
+.cm{padding:10px 0;font-size:15px;border-bottom:1px solid var(--line)}
+.cm b{display:block;font-size:13px;color:var(--muted);margin-bottom:2px}
+.row{display:flex;align-items:center;gap:14px;height:72px;text-align:left;width:100%}
+.row .av{width:52px;height:52px}
+.row b{display:block;font-size:16px}
+.row small{font-size:14px;color:var(--muted)}
+.pad{padding:24px 20px 0;overflow:auto;flex:1}
+.pad h1{font-size:32px;margin:12px 0 16px}
+.bub{max-width:75%;padding:10px 14px;border-radius:18px;font-size:16px;line-height:1.35;margin:6px 0;width:fit-content;background:var(--surface)}
+.bub.me{background:var(--accent);margin-left:auto;color:#fff}
+.hd{display:flex;align-items:center;gap:8px;height:56px;padding:0 8px;border-bottom:1px solid var(--line);font-weight:600;flex:none}
+.in{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);flex:none}
+.in .field{height:44px;border-radius:22px;flex:1}
+.in .btn{width:72px;height:44px;border-radius:22px;font-size:15px}
+.stats{display:flex;justify-content:space-around;width:100%;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:18px 0}
+.stats b{display:block;font-size:20px}.stats small{font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%}
+.grid i{display:block;height:130px;border-radius:12px;background:var(--surface)}
+.toast{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);background:#fff;color:#111;padding:10px 16px;border-radius:20px;font-size:14px;font-weight:600;z-index:9;white-space:nowrap}
+.ctr{align-items:center;text-align:center}
+.dw{position:relative;width:170px;height:240px;cursor:pointer;-webkit-tap-highlight-color:transparent;perspective:700px;background:none;display:block}
+.dw .fr{position:absolute;inset:0;border-radius:85px 85px 14px 14px;border:3px solid var(--soft);overflow:hidden;background:#1F1B3D}
+.dw .lt{position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,#F3D98B,#E8A94A 55%,#7a4b1f);opacity:0;transition:opacity .6s}
+.dw .lt u{position:absolute;display:block;width:10px;height:10px;border-radius:50%;background:#fff;opacity:.85;text-decoration:none}
+.dw .dr{position:absolute;inset:0;border-radius:85px 85px 14px 14px;background:var(--accent);transform-origin:left center;transition:transform .7s cubic-bezier(.2,.8,.2,1);display:flex;align-items:center;justify-content:flex-end;padding-right:18px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.dw .dr i{display:block;width:14px;height:14px;border-radius:50%;background:var(--text)}
+.dw.open .dr{transform:rotateY(-72deg)}
+.dw.open .lt{opacity:1}
+.dw:focus-visible{outline:3px solid var(--soft);outline-offset:10px;border-radius:85px 85px 14px 14px}
+.tap{text-align:center;font-size:14px;color:var(--muted);margin:0 0 18px;min-height:20px}
+.fine{text-align:center;font-size:13px;color:var(--muted);margin-top:14px}
+@media(prefers-reduced-motion:reduce){.dw .dr,.dw .lt{transition:none}}
+
+.wl{background:#000;font-family:Urbanist,-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;align-items:center;text-align:center;padding:56px 24px 20px}
+.wl .orbwrap{flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-height:220px}
+.orb{position:relative;width:min(62vw,250px);aspect-ratio:1;border-radius:50%;overflow:hidden;
+ background:radial-gradient(circle at 34% 28%,#d8d0ff 0,#8d78ff 16%,#4d2fe0 40%,#220c8a 68%,#08021f 100%);
+ box-shadow:0 0 70px rgba(109,91,240,.45),inset -18px -22px 40px rgba(5,0,40,.75),inset 10px 10px 30px rgba(220,210,255,.35);animation:fl 7s ease-in-out infinite}
+.orb i{position:absolute;inset:-25%;border-radius:50%;mix-blend-mode:screen;filter:url(#gl)}
+.orb i:nth-child(1){background:repeating-radial-gradient(ellipse 60% 38% at 35% 30%,transparent 0 9px,rgba(190,175,255,.55) 11px,transparent 14px);animation:sp 18s linear infinite}
+.orb i:nth-child(2){background:repeating-radial-gradient(ellipse 45% 65% at 65% 70%,transparent 0 8px,rgba(120,90,255,.7) 10px,transparent 14px);animation:sp 24s linear infinite reverse}
+.orb i:nth-child(3){background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.85) 0,rgba(255,255,255,0) 14%),radial-gradient(circle at 72% 80%,rgba(160,140,255,.5) 0,transparent 30%)}
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes fl{50%{transform:translateY(-8px) scale(1.02)}}
+.wl h1.w{font-size:56px;font-weight:500;letter-spacing:-1px;margin:0;line-height:1;background:linear-gradient(180deg,#C9BEFF,#8F7BFF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wl .sub{font-size:16px;color:#9D8FFF;margin:12px 0 28px}
+.wl .stack{width:100%;gap:12px}
+.wl .btn{font-family:inherit;font-size:17px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;height:54px}
+.wl .btn.pri{background:linear-gradient(90deg,#B7A6FF,#6D5BF0);color:#fff}
+.wl .btn.apl{background:#1A1A1C;border:0;color:#fff}
+.wl .legal{font-size:12.5px;line-height:1.5;color:#5E5E66;margin:22px 0 14px;max-width:280px}
+.wl .legal a{color:#fff;cursor:pointer}
+.wl .bar{width:120px;height:4px;border-radius:2px;background:#3a3a40;flex:none}
+@media(prefers-reduced-motion:reduce){.orb,.orb i{animation:none}}
+
+.wl .lnk,.lnk{font-family:inherit;font-size:15px;color:#9D8FFF;height:40px;width:100%}
+.er{color:#FF7A8A;font-size:14px;min-height:20px;margin-top:14px;line-height:1.4}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const SB_URL='https://hqwyfihnzlhkmpawmdrv.supabase.co';
+const SB_KEY='sb_publishable_w8WYShgOtJm6HE9VRzFqFg_xxLcvM5J';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const P={home:'<path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',chat:'<path d="M21 12a8 8 0 01-11.6 7.1L3 21l1.9-6.4A8 8 0 1121 12z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',heart:'<path d="M12 21s-8-5.3-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.7-8 11-8 11z"/>',share:'<path d="M4 12v7h16v-7M12 3v12M7 8l5-5 5 5"/>',play:'<path d="M5 3l14 9-14 9z"/>',back:'<path d="M15 5l-7 7 7 7"/>'};
+const ic=(k,fill,s=26)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${fill||'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg>`;
+const APPLE='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const st={me:null,prof:null,tab:'home',vi:0,videos:[],loaded:false,chat:null,convs:[],msgs:[],rt:null,story:null,phone:''};
+
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;app.appendChild(e);setTimeout(()=>e.remove(),2200)}
+function sheet(h){closeSheet();const e=document.createElement('div');e.className='bd';e.id='bd';e.innerHTML=`<div class="sheet">${h}</div>`;e.addEventListener('click',x=>{if(x.target===e)closeSheet()});($('main')||app).appendChild(e)}
+function closeSheet(){const e=$('#bd');if(e)e.remove()}
+function err(t){const e=$('#er');if(e)e.textContent=t}
+
+/* ---------- Welcome + auth ---------- */
+function welcome(){app.innerHTML=`<div class="scr wl"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="gl"><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="46"/></filter></svg><div class="orbwrap"><div class="orb" role="img" aria-label="VYRA glass orb"><i></i><i></i><i></i></div></div><h1 class="w">Welcome</h1><div class="sub">Your journey starts from here</div><div class="stack"><button class="btn pri" onclick="phoneScreen()">Continue with Phone</button><button class="btn apl" onclick="apple()">${APPLE} Continue with Apple</button><button class="lnk" onclick="emailScreen('signup')">Use email instead</button></div><div class="legal">By pressing on “Continue with…” you agree to our <a onclick="toast('Terms coming soon')">Terms of Service</a> and <a onclick="toast('Privacy Policy coming soon')">Privacy Policy</a></div><div class="bar"></div></div>`}
+
+function backBtn(fn){return `<button aria-label="Back" onclick="${fn}" style="width:48px;height:48px;margin-left:-12px">${ic('back')}</button>`}
+
+function emailScreen(mode){const su=mode==='signup';
+ app.innerHTML=`<div class="scr">${backBtn('welcome()')}<h1 style="font-size:34px">${su?'Create your account':'Log in'}</h1><p>${su?'Pick a username and sign up with email.':'Welcome back to VYRA.'}</p>${su?'<label for="un">Username</label><input id="un" class="field" placeholder="yourname" autocomplete="off" autocapitalize="none">':''}<label for="em">Email</label><input id="em" type="email" class="field" placeholder="you@email.com" autocapitalize="none" autocomplete="email"><label for="pw">Password</label><input id="pw" type="password" class="field" placeholder="At least 6 characters" autocomplete="${su?'new-password':'current-password'}"><div id="er" class="er" role="alert"></div><div style="flex:1;min-height:20px"></div><button id="go" class="btn" onclick="doEmail('${mode}')">${su?'Create account':'Log in'}</button><button class="lnk" onclick="emailScreen('${su?'login':'signup'}')">${su?'I already have an account':'Create a new account'}</button></div>`}
+
+async function doEmail(mode){
+ const email=$('#em').value.trim(),password=$('#pw').value;const b=$('#go');
+ if(!email||password.length<6)return err('Enter your email and a password of 6+ characters.');
+ b.disabled=true;err('');let r;
+ if(mode==='signup'){
+  const un=$('#un').value.trim().toLowerCase().replace(/[^a-z0-9._]/g,'');
+  if(un.length<3){b.disabled=false;return err('Username needs at least 3 letters or numbers.')}
+  r=await sb.auth.signUp({email,password,options:{data:{username:un}}});
+ }else r=await sb.auth.signInWithPassword({email,password});
+ b.disabled=false;
+ if(r.error){const m=r.error.message;return err(/database error/i.test(m)?'That username may already be taken. Try another.':m)}
+ if(!r.data.session)return err('Check your email to confirm your account, then log in.');
+ enter(r.data.user)}
+
+function phoneScreen(){
+ app.innerHTML=`<div class="scr">${backBtn('welcome()')}<h1 style="font-size:34px">Your phone number</h1><p>We’ll text you a 6-digit code.</p><label for="ph">Phone (with country code)</label><input id="ph" type="tel" class="field" placeholder="+1 555 123 4567" autocomplete="tel"><div id="er" class="er" role="alert"></div><div style="flex:1;min-height:20px"></div><button id="go" class="btn" onclick="sendCode()">Send code</button></div>`}
+async function sendCode(){
+ const phone=$('#ph').value.replace(/[^\d+]/g,'');if(phone.length<8)return err('Enter a valid number with country code.');
+ const b=$('#go');b.disabled=true;err('');
+ const {error}=await sb.auth.signInWithOtp({phone});b.disabled=false;
+ if(error)return err(/provider|sms|twilio/i.test(error.message)?'Phone sign-in isn’t set up yet. Use email for now.':error.message);
+ st.phone=phone;codeScreen()}
+function codeScreen(){
+ app.innerHTML=`<div class="scr">${backBtn('phoneScreen()')}<h1 style="font-size:34px">Enter the code</h1><p>Sent to ${esc(st.phone)}</p><label for="cd">6-digit code</label><input id="cd" class="field" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code"><div id="er" class="er" role="alert"></div><div style="flex:1;min-height:20px"></div><button id="go" class="btn" onclick="verify()">Continue</button></div>`}
+async function verify(){
+ const token=$('#cd').value.trim();if(token.length<6)return err('Enter the 6-digit code.');
+ const b=$('#go');b.disabled=true;err('');
+ const {data,error}=await sb.auth.verifyOtp({phone:st.phone,token,type:'sms'});b.disabled=false;
+ if(error)return err(error.message);enter(data.user)}
+async function apple(){
+ const {error}=await sb.auth.signInWithOAuth({provider:'apple',options:{redirectTo:location.href.split('#')[0]}});
+ if(error)toast('Apple sign-in isn’t set up yet. Use email for now.')}
+async function signOut(){await sb.auth.signOut();resetState();welcome()}
+function resetState(){leaveChat();Object.assign(st,{me:null,prof:null,tab:'home',vi:0,videos:[],loaded:false,convs:[],msgs:[]})}
+
+/* ---------- App shell ---------- */
+async function enter(u){
+ if(st.me)return;st.me=u;
+ const {data}=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle();
+ st.prof=data||{username:'you',bio:''};
+ st.tab='home';st.vi=0;shell();loadFeed()}
+function go(k){leaveChat();st.tab=k;shell()}
+function shell(){
+ const t=(k,l,i)=>`<button class="tab ${st.tab===k?'on':''}" aria-label="${l}" onclick="go('${k}')">${ic(i)}</button>`;
+ app.innerHTML=`<main id="main"></main><div class="tabs">${t('home','Home','home')}${t('msgs','Messages','chat')}<button class="tab plus" aria-label="Create" onclick="create()">+</button>${t('me','Profile','user')}</div>`;tab()}
+function create(){sheet(`<h2>Create</h2><p>Video upload is the next feature we build.</p><div style="height:16px"></div><button class="btn" onclick="closeSheet()">Got it</button>`)}
+function tab(){const m=$('#main');if(st.tab==='home')feed(m);else if(st.tab==='msgs')(st.chat?chat(m):list(m));else prof(m)}
+
+/* ---------- Feed ---------- */
+async function loadFeed(){
+ const {data,error}=await sb.from('video_feed').select('*').order('created_at',{ascending:false});
+ if(error){toast('Could not load the feed');st.videos=[]}else st.videos=data;
+ st.loaded=true;if(st.tab==='home'&&$('#main'))feed($('#main'))}
+function feed(m){
+ if(!st.loaded){m.innerHTML='<div class="pad"><p>Loading…</p></div>';return}
+ if(!st.videos.length){m.innerHTML=`<div class="pad ctr" style="display:flex;flex-direction:column;justify-content:center"><h1 style="font-size:28px">No videos yet</h1><p>Add three demo videos, including the interactive door story.</p><div style="height:20px"></div><button class="btn" onclick="seedDemo()">Add demo videos</button></div>`;return}
+ const i=st.vi,v=st.videos[i],l=v.liked_by_me,mine=v.creator_id===st.me.id;
+ m.innerHTML=`<div class="feed" id="feed" style="background:${esc(v.bg_color)}"><div class="sh" style="background:${esc(v.accent_color)};opacity:.35;width:210px;height:210px;left:8%;top:16%"></div><div class="sh" style="background:${esc(v.accent_color)};width:130px;height:170px;border-radius:30px;right:16%;top:42%"></div><div class="top"><span>For you</span></div>
+ <div class="acts"><button class="act" aria-label="Like" onclick="like()" style="color:${l?'#FF4D6D':'#fff'}">${ic('heart',l?'currentColor':'none',30)}${Number(v.like_count)}</button><button class="act" aria-label="Comments" onclick="comments()">${ic('chat','none',30)}<span id="cc">${Number(v.comment_count)}</span></button><button class="act" aria-label="Share" onclick="toast('Sharing coming soon')">${ic('share','none',30)}Share</button>${v.is_interactive?`<button class="act" aria-label="Step inside" onclick="inside()" style="background:var(--accent);border-radius:16px;padding:10px 0">${ic('play','currentColor',24)}Play</button>`:''}</div>
+ <div class="cap"><div class="who"><span class="av" style="background:${esc(v.accent_color)}"></span>@${esc(v.creator_username)}${mine?'':`<button class="fol ${v.followed_by_me?'on':''}" onclick="follow()">${v.followed_by_me?'Following':'Follow'}</button>`}</div><div class="t">${esc(v.caption)}</div></div>
+ <div class="hint">Swipe up for next · ${i+1} of ${st.videos.length}</div></div>`;
+ const n=st.videos.length;let y=0;const f=$('#feed');
+ f.addEventListener('touchstart',e=>{y=e.touches[0].clientY},{passive:true});
+ f.addEventListener('touchend',e=>{const d=y-e.changedTouches[0].clientY;if(d>60){st.vi=(st.vi+1)%n;feed(m)}else if(d<-60){st.vi=(st.vi+n-1)%n;feed(m)}});
+ f.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>30){clearTimeout(window._w);window._w=setTimeout(()=>{st.vi=(st.vi+(e.deltaY>0?1:n-1))%n;feed(m)},50)}},{passive:true})}
+async function like(){
+ const v=st.videos[st.vi],was=v.liked_by_me;
+ v.liked_by_me=!was;v.like_count=Number(v.like_count)+(was?-1:1);feed($('#main'));
+ const r=was?await sb.from('likes').delete().eq('user_id',st.me.id).eq('video_id',v.id):await sb.from('likes').insert({user_id:st.me.id,video_id:v.id});
+ if(r.error){v.liked_by_me=was;v.like_count=Number(v.like_count)+(was?1:-1);if(st.tab==='home')feed($('#main'));toast('Something went wrong')}}
+async function follow(){
+ const v=st.videos[st.vi],was=v.followed_by_me,cid=v.creator_id;
+ st.videos.forEach(x=>{if(x.creator_id===cid)x.followed_by_me=!was});feed($('#main'));
+ const r=was?await sb.from('follows').delete().eq('follower_id',st.me.id).eq('following_id',cid):await sb.from('follows').insert({follower_id:st.me.id,following_id:cid});
+ if(r.error){st.videos.forEach(x=>{if(x.creator_id===cid)x.followed_by_me=was});if(st.tab==='home')feed($('#main'));toast('Something went wrong')}}
+
+/* ---------- Comments ---------- */
+async function comments(){
+ const v=st.videos[st.vi];
+ sheet(`<h2>Comments</h2><div id="cl"><p>Loading…</p></div><div class="in" style="padding:12px 0 0;border:0"><input id="ci" class="field" aria-label="Comment" placeholder="Add a comment" maxlength="500"><button class="btn" onclick="addC()">Post</button></div>`);
+ await loadC(v.id)}
+async function loadC(id){
+ const {data}=await sb.from('comments').select('id,body,profiles(username)').eq('video_id',id).order('created_at');
+ const cl=$('#cl');if(!cl)return;
+ cl.innerHTML=(data||[]).map(c=>`<div class="cm"><b>@${esc(c.profiles?c.profiles.username:'user')}</b>${esc(c.body)}</div>`).join('')||'<p>Be the first to comment.</p>'}
+async function addC(){
+ const e=$('#ci'),t=e.value.trim();if(!t)return;const v=st.videos[st.vi];e.value='';
+ const {error}=await sb.from('comments').insert({video_id:v.id,user_id:st.me.id,body:t});
+ if(error)return toast('Could not post');
+ v.comment_count=Number(v.comment_count)+1;const cc=$('#cc');if(cc)cc.textContent=v.comment_count;
+ await loadC(v.id)}
+
+/* ---------- Interactive story ---------- */
+async function inside(){
+ const v=st.videos[st.vi];sheet('<p>Loading…</p>');
+ const {data:nodes}=await sb.from('story_nodes').select('*').eq('video_id',v.id);
+ const ids=(nodes||[]).map(n=>n.id);
+ const r=ids.length?await sb.from('story_choices').select('*').in('node_id',ids).order('sort_order'):{data:[]};
+ st.story={nodes:nodes||[],ch:r.data||[]};
+ const s=st.story.nodes.find(n=>n.is_start);
+ if(!s){closeSheet();return toast('No story yet')}
+ node(s.id)}
+function node(id){
+ const n=st.story.nodes.find(x=>x.id===id);if(!n)return closeSheet();
+ const cs=st.story.ch.filter(c=>c.node_id===id);
+ sheet(`<h2>${esc(n.title)}</h2><p>${esc(n.body)}</p><div class="stack" style="margin-top:16px">${cs.length?cs.map((c,i)=>`<button class="btn ${i?'alt':''}" onclick="${c.next_node_id?`node('${c.next_node_id}')`:'closeSheet()'}">${esc(c.label)}</button>`).join(''):'<button class="btn" onclick="closeSheet()">Back to feed</button>'}</div>`)}
+async function seedDemo(){
+ const now=Date.now(),me=st.me.id;
+ const base=[{caption:'Choose the ending. Step inside this story.',bg_color:'#2A2650',accent_color:'#6D5BF0',is_interactive:true},{caption:'Three-minute morning flow. Press play on your day.',bg_color:'#1F3A34',accent_color:'#3FA68A'},{caption:'Drawing a whole city from memory.',bg_color:'#3A2430',accent_color:'#D96A8A'}];
+ const rows=base.map((r,i)=>({...r,creator_id:me,created_at:new Date(now-i*1000).toISOString()}));
+ const {data:vs,error}=await sb.from('videos').insert(rows).select();
+ if(error)return toast('Could not add demos');
+ const v1=vs.find(v=>v.is_interactive);
+ const {data:ns,error:e2}=await sb.from('story_nodes').insert([
+  {video_id:v1.id,title:'The door is locked.',body:'It’s late and the hallway is empty. What do you do?',is_start:true},
+  {video_id:v1.id,title:'Someone answers.',body:'A friend smiles and lets you in. They’ve been waiting all night.',is_ending:true},
+  {video_id:v1.id,title:'You find a key.',body:'It’s taped under the mat. The door opens onto a room full of lights.',is_ending:true}]).select();
+ if(!e2){const g=t=>ns.find(n=>n.title===t).id;
+  await sb.from('story_choices').insert([{node_id:g('The door is locked.'),label:'Knock softly',next_node_id:g('Someone answers.'),sort_order:0},{node_id:g('The door is locked.'),label:'Look for a key',next_node_id:g('You find a key.'),sort_order:1}])}
+ st.vi=0;st.loaded=false;feed($('#main'));loadFeed()}
+
+/* ---------- Messages ---------- */
+async function loadConvs(){
+ const {data:mine}=await sb.from('conversation_members').select('conversation_id').eq('user_id',st.me.id);
+ const ids=(mine||[]).map(x=>x.conversation_id);if(!ids.length){st.convs=[];return}
+ const {data:mem}=await sb.from('conversation_members').select('conversation_id,user_id,profiles(username)').in('conversation_id',ids).neq('user_id',st.me.id);
+ const {data:msgs}=await sb.from('messages').select('conversation_id,body,created_at').in('conversation_id',ids).order('created_at',{ascending:false}).limit(200);
+ st.convs=ids.map(id=>{const o=(mem||[]).find(m=>m.conversation_id===id),l=(msgs||[]).find(m=>m.conversation_id===id);return{id,name:o&&o.profiles?o.profiles.username:'unknown',last:l?l.body:'Say hi',t:l?l.created_at:''}}).sort((a,b)=>b.t.localeCompare(a.t))}
+async function list(m){
+ m.innerHTML=`<div class="pad"><div style="display:flex;justify-content:space-between;align-items:center"><h1 style="margin:12px 0 16px">Messages</h1><button class="fol" style="border-color:var(--soft);color:var(--soft)" onclick="newChat()">New</button></div><div id="cv"><p>Loading…</p></div></div>`;
+ await loadConvs();if(st.tab!=='msgs'||st.chat||!$('#cv'))return;
+ $('#cv').innerHTML=st.convs.map(c=>`<button class="row" onclick="openChat('${c.id}','${esc(c.name)}')"><span class="av"></span><span style="flex:1;min-width:0"><b>@${esc(c.name)}</b><small>${esc(c.last)}</small></span></button>`).join('')||'<p>No messages yet. Tap New to start a chat.</p>'}
+async function newChat(){
+ sheet('<h2>New message</h2><div id="ul"><p>Loading…</p></div>');
+ const {data}=await sb.from('profiles').select('id,username').neq('id',st.me.id).order('created_at',{ascending:false}).limit(30);
+ const ul=$('#ul');if(ul)ul.innerHTML=(data||[]).map(u=>`<button class="row" style="height:60px" onclick="startChat('${u.id}','${esc(u.username)}')"><span class="av"></span><b>@${esc(u.username)}</b></button>`).join('')||'<p>No other users yet. Invite a friend to sign up.</p>'}
+async function startChat(uid,name){
+ const {data,error}=await sb.rpc('start_conversation',{other_user:uid});
+ if(error)return toast('Could not start chat');closeSheet();openChat(data,name)}
+function openChat(id,name){st.chat={id,name};tab()}
+function leaveChat(){if(st.rt){sb.removeChannel(st.rt);st.rt=null}st.chat=null}
+function paint(){const s=$('#ms');if(!s)return;s.innerHTML=st.msgs.map(x=>`<div class="bub ${x.me?'me':''}">${esc(x.body)}</div>`).join('')||'<p>Say hi.</p>';s.scrollTop=9e4}
+function addMsg(r){if(st.msgs.some(x=>x.id===r.id))return;st.msgs.push({id:r.id,body:r.body,me:r.sender_id===st.me.id});paint()}
+async function chat(m){
+ const c=st.chat;
+ m.innerHTML=`<div class="hd"><button aria-label="Back" onclick="leaveChat();tab()" style="width:48px;height:48px;display:flex;align-items:center;justify-content:center">${ic('back')}</button>@${esc(c.name)}</div><div class="pad" id="ms"><p>Loading…</p></div><div class="in"><input id="mi" class="field" aria-label="Message" placeholder="Message" maxlength="2000" onkeydown="if(event.key==='Enter')send()"><button class="btn" onclick="send()">Send</button></div>`;
+ const {data}=await sb.from('messages').select('id,body,sender_id').eq('conversation_id',c.id).order('created_at');
+ st.msgs=(data||[]).map(x=>({id:x.id,body:x.body,me:x.sender_id===st.me.id}));paint();
+ if(st.rt)sb.removeChannel(st.rt);
+ st.rt=sb.channel('m-'+c.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+c.id},p=>addMsg(p.new)).subscribe()}
+async function send(){
+ const e=$('#mi'),t=e.value.trim();if(!t)return;e.value='';
+ const {data,error}=await sb.from('messages').insert({conversation_id:st.chat.id,sender_id:st.me.id,body:t}).select('id,body,sender_id').single();
+ if(error)return toast('Not sent');addMsg(data);const i=$('#mi');if(i)i.focus()}
+
+/* ---------- Profile ---------- */
+async function prof(m){
+ m.innerHTML='<div class="pad"><p>Loading…</p></div>';
+ const {data}=await sb.from('profile_stats').select('*').eq('id',st.me.id).maybeSingle();
+ if(st.tab!=='me')return;
+ const s=data||{videos:0,followers:0,following:0},un=esc(st.prof.username||'you');
+ const mine=st.videos.filter(v=>v.creator_id===st.me.id);
+ const tiles=(mine.length?mine:[1,2,3]).map(v=>`<i${v.bg_color?` style="background:${esc(v.bg_color)}"`:''}></i>`).join('');
+ m.innerHTML=`<div class="pad ctr" style="display:flex;flex-direction:column"><span class="av" style="width:96px;height:96px;margin-top:24px"></span><h1 style="font-size:26px;margin:14px 0 2px">${un}</h1><p style="font-size:15px">@${un}</p><p style="font-size:15px;margin-top:10px">${esc(st.prof.bio||'')}</p><div class="stats"><div><b>${Number(s.videos)}</b><small>Videos</small></div><div><b>${Number(s.followers)}</b><small>Followers</small></div><div><b>${Number(s.following)}</b><small>Following</small></div></div><div class="grid">${tiles}</div><button class="btn alt" style="margin:24px 0" onclick="signOut()">Sign out</button></div>`}
+
+/* ---------- Start ---------- */
+async function init(){
+ const {data}=await sb.auth.getSession();
+ if(data&&data.session)enter(data.session.user);else welcome();
+ sb.auth.onAuthStateChange((ev,s)=>{
+  if(ev==='SIGNED_OUT'&&st.me){resetState();welcome()}
+  else if(s&&s.user&&!st.me)setTimeout(()=>enter(s.user),0)})}
+init();
+</script>
+</body>
+</html>
